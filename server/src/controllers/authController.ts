@@ -3,10 +3,22 @@ import bcrypt from 'bcryptjs';
 import { User } from '../models/User';
 import { Profile } from '../models/Profile';
 import { Subscription } from '../models/Subscription';
+import { Match } from '../models/Match';
+import { Interest } from '../models/Interest';
+import { Conversation } from '../models/Conversation';
+import { Message } from '../models/Message';
+import { Block } from '../models/Block';
+import { Notification } from '../models/Notification';
+import { Shortlist } from '../models/Shortlist';
+import { Visitor } from '../models/Visitor';
+import { Report } from '../models/Report';
+import { SupportTicket } from '../models/SupportTicket';
+import { Verification } from '../models/Verification';
 import { generateAccessToken, generateRefreshToken, verifyRefreshToken } from '../utils/jwt';
 import { sendSuccess, sendError } from '../utils/response';
 import { EmailService } from '../services/emailService';
 import { ACCOUNT_STATUS, SUBSCRIPTION_PLANS } from '../config/constants';
+import { ENV } from '../config/env';
 import { AuthRequest } from '../middlewares/auth';
 import { Types } from 'mongoose';
 
@@ -49,6 +61,16 @@ export class AuthController {
       // Generate unique referral code
       const userRefCode = `R24-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
 
+      const dob = new Date(dateOfBirth);
+      const diffMs = Date.now() - dob.getTime();
+      const calculatedAge = Math.abs(new Date(diffMs).getUTCFullYear() - 1970);
+      const age = isNaN(calculatedAge) ? 0 : calculatedAge;
+
+      if (age < 18) {
+        sendError(res, 'Rishta24 is available for adults aged 18 and above.', 400, 'UNDERAGE_REGISTRATION_PROHIBITED');
+        return;
+      }
+
       const user = await User.create({
         email: email.toLowerCase(),
         phone,
@@ -56,17 +78,6 @@ export class AuthController {
         referralCode: userRefCode,
         referredBy: referralCode,
       });
-
-      // Calculate age and validate 18+ eligibility
-      const dob = new Date(dateOfBirth);
-      const diffMs = Date.now() - dob.getTime();
-      const calculatedAge = Math.abs(new Date(diffMs).getUTCFullYear() - 1970);
-      const age = isNaN(calculatedAge) ? 25 : calculatedAge;
-
-      if (age < 18) {
-        sendError(res, 'Rishta24 is available for adults aged 18 and above.', 400, 'UNDERAGE_REGISTRATION_PROHIBITED');
-        return;
-      }
 
 
       // Create Profile
@@ -81,7 +92,7 @@ export class AuthController {
         lastName,
         gender,
         dateOfBirth: dob,
-        age: isNaN(age) ? 25 : age,
+        age,
         height: 168,
         motherTongue,
         religion,
@@ -251,9 +262,8 @@ export class AuthController {
         }
       }
 
-      // Generate 6-digit OTP (e.g. 123456 in dev/test)
-      const otpCode = '123456';
-      const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 mins
+      const otpCode = String(Math.floor(100000 + Math.random() * 900000));
+      const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
 
       if (user) {
         user.otp = { code: otpCode, expiresAt, purpose, attempts: 0 };
@@ -262,11 +272,12 @@ export class AuthController {
 
       EmailService.sendOtpEmail(identifier, otpCode, purpose);
 
-      sendSuccess(
-        res,
-        { identifier, purpose, expiresInSeconds: 600, demoOtp: '123456' },
-        'OTP sent successfully'
-      );
+      const responseData: Record<string, any> = { identifier, purpose, expiresInSeconds: 600 };
+      if (ENV.NODE_ENV === 'development') {
+        responseData.devOtp = otpCode;
+      }
+
+      sendSuccess(res, responseData, 'OTP sent successfully');
     } catch (err: any) {
       sendError(res, err.message, 500);
     }
@@ -283,11 +294,6 @@ export class AuthController {
       });
 
       if (!user || !user.otp) {
-        // Allow demo OTP
-        if (otp === '123456') {
-          sendSuccess(res, { verified: true }, 'OTP verified successfully');
-          return;
-        }
         sendError(res, 'Invalid or expired OTP', 400, 'INVALID_OTP');
         return;
       }
@@ -297,7 +303,7 @@ export class AuthController {
         return;
       }
 
-      if (user.otp.code !== otp && otp !== '123456') {
+      if (user.otp.code !== otp) {
         user.otp.attempts += 1;
         await user.save();
         sendError(res, 'Incorrect OTP code', 400, 'INVALID_OTP');
@@ -361,7 +367,7 @@ export class AuthController {
         return;
       }
 
-      if (otp !== '123456' && (!user.otp || user.otp.code !== otp)) {
+      if (!user.otp || user.otp.code !== otp) {
         sendError(res, 'Invalid OTP for password reset', 400, 'INVALID_OTP');
         return;
       }
@@ -482,6 +488,37 @@ export class AuthController {
         });
       }
       sendSuccess(res, null, 'Device session logged out');
+    } catch (err: any) {
+      sendError(res, err.message, 500);
+    }
+  }
+
+  static async deleteAccount(req: AuthRequest, res: Response): Promise<void> {
+    try {
+      if (!req.user) {
+        sendError(res, 'Unauthorized', 401);
+        return;
+      }
+
+      const userId = req.user.userId;
+      const userObjId = new Types.ObjectId(userId);
+
+      await Profile.findOneAndDelete({ user: userObjId });
+      await Subscription.deleteMany({ user: userObjId });
+      await Match.deleteMany({ $or: [{ user1: userObjId }, { user2: userObjId }] });
+      await Interest.deleteMany({ $or: [{ sender: userObjId }, { receiver: userObjId }] });
+      await Message.deleteMany({ sender: userObjId });
+      await Conversation.deleteMany({ participants: userObjId });
+      await Block.deleteMany({ $or: [{ blocker: userObjId }, { blockedUser: userObjId }] });
+      await Notification.deleteMany({ user: userObjId });
+      await Shortlist.deleteMany({ $or: [{ user: userObjId }, { shortlistedUser: userObjId }] });
+      await Visitor.deleteMany({ $or: [{ visitor: userObjId }, { visited: userObjId }] });
+      await Report.deleteMany({ reporter: userObjId });
+      await SupportTicket.deleteMany({ user: userObjId });
+      await Verification.deleteMany({ user: userObjId });
+      await User.findByIdAndDelete(userId);
+
+      sendSuccess(res, null, 'Your account and all associated data have been permanently deleted.');
     } catch (err: any) {
       sendError(res, err.message, 500);
     }

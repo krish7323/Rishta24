@@ -3,6 +3,7 @@ import { IUser, IProfile, ISubscription } from '../types/models';
 import { appStorage } from '../utils/storage';
 import { authApi } from '../services/api/authApi';
 import { socketService } from '../services/socket/socket';
+import { loginPurchases, logoutPurchases } from '../services/purchases';
 import { useChatStore } from './chatStore';
 import { useMatchStore } from './matchStore';
 import { useSearchStore } from './searchStore';
@@ -55,6 +56,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       isLoading: false,
     });
     socketService.connect();
+    if (data.user?._id) loginPurchases(data.user._id).catch(() => {});
   },
 
   setProfile: (profile) => set({ profile }),
@@ -89,6 +91,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           isLoading: false,
         });
         socketService.connect();
+        if (res.data.user?._id) loginPurchases(res.data.user._id).catch(() => {});
         return true;
       } else {
         await get().logout();
@@ -104,6 +107,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     appStorage.removeItem('r24_access_token');
     appStorage.removeItem('r24_refresh_token');
     socketService.disconnect();
+    logoutPurchases().catch(() => {});
     useChatStore.getState().reset?.();
     useMatchStore.getState().reset?.();
     useSearchStore.getState().reset?.();

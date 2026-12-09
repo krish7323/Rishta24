@@ -37,4 +37,9 @@ export const authApi = {
     const res = await apiClient.post('/auth/logout');
     return res.data;
   },
+
+  deleteAccount: async (): Promise<ApiResponse<any>> => {
+    const res = await apiClient.delete('/auth/delete-account');
+    return res.data;
+  },
 };

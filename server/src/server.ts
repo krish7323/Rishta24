@@ -18,10 +18,11 @@ import { setupChatSocket } from './socket/chatSocket';
 const app = express();
 const server = http.createServer(app);
 
-// Initialize Socket.IO with CORS
+const allowedOrigins = [ENV.CLIENT_URL, ENV.ADMIN_URL].filter(Boolean);
+
 const io = new SocketIOServer(server, {
   cors: {
-    origin: '*',
+    origin: allowedOrigins,
     methods: ['GET', 'POST', 'PUT', 'DELETE'],
     credentials: true,
   },
@@ -32,18 +33,23 @@ app.set('io', io);
 
 // Security & Utility Middlewares
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
-app.use(cors({ origin: '*', credentials: true }));
+app.use(cors({ origin: allowedOrigins, credentials: true }));
 app.use(compression());
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 app.use(idempotencyMiddleware);
-app.use(morgan('dev'));
+if (ENV.NODE_ENV === 'development') {
+  app.use(morgan('dev'));
+}
 app.use('/api', generalLimiter);
 
 
 // Serve uploaded media statically
 const uploadsPath = path.resolve(ENV.UPLOAD_PATH);
 app.use('/uploads', express.static(uploadsPath));
+
+// Serve public static files (account deletion page, etc.)
+app.use(express.static(path.join(__dirname, '..', 'public')));
 
 // Health Check
 app.get('/api/health', (req, res) => {

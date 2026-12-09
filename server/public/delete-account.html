@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Delete Account - Rishta24</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#FFF9FA;color:#1a1a2e;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:24px}
+.container{max-width:460px;width:100%;margin-top:40px}
+.logo{text-align:center;margin-bottom:32px}
+.logo h1{font-size:28px;color:#D62F5B;font-weight:800}
+.logo p{font-size:14px;color:#666;margin-top:4px}
+.card{background:#fff;border-radius:16px;padding:28px;box-shadow:0 2px 12px rgba(0,0,0,.08);border:1px solid #f0e0e4}
+.card h2{font-size:20px;margin-bottom:8px;color:#1a1a2e}
+.card p{font-size:14px;color:#555;line-height:1.6;margin-bottom:20px}
+.warning{background:#FFF3F5;border:1px solid #FFD6DE;border-radius:10px;padding:14px;margin-bottom:20px;font-size:13px;color:#9B2C3E;line-height:1.5}
+label{display:block;font-size:13px;font-weight:600;color:#333;margin-bottom:6px}
+input{width:100%;padding:12px 14px;border:1px solid #ddd;border-radius:10px;font-size:15px;margin-bottom:16px;outline:none;transition:border .2s}
+input:focus{border-color:#D62F5B}
+.btn{width:100%;padding:14px;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;transition:opacity .2s}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-danger{background:#D62F5B;color:#fff}
+.btn-danger:hover:not(:disabled){opacity:.85}
+.msg{padding:14px;border-radius:10px;margin-top:16px;font-size:14px;display:none}
+.msg.ok{display:block;background:#E8F5E9;border:1px solid #A5D6A7;color:#2E7D32}
+.msg.err{display:block;background:#FFF3F5;border:1px solid #FFD6DE;color:#9B2C3E}
+.footer{text-align:center;margin-top:32px;font-size:12px;color:#999}
+.footer a{color:#D62F5B;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="logo">
+    <h1>Rishta24</h1>
+    <p>Har Rishta, Ek Nayi Shuruaat</p>
+  </div>
+  <div class="card">
+    <h2>Delete Your Account</h2>
+    <p>If you no longer wish to use Rishta24, you can permanently delete your account and all associated data below.</p>
+    <div class="warning">
+      <strong>Warning:</strong> This action is permanent and cannot be undone.
+      All your profile data, photos, conversations, matches, interests, and subscription details will be permanently removed.
+    </div>
+    <form id="deleteForm">
+      <label for="email">Registered Email Address</label>
+      <input type="email" id="email" placeholder="your@email.com" required>
+      <label for="password">Password</label>
+      <input type="password" id="password" placeholder="Enter your password" required>
+      <label>
+        <input type="checkbox" id="confirm" required style="width:auto;margin-right:8px">
+        I understand that this will permanently delete my account and all my data.
+      </label>
+      <br>
+      <button type="submit" class="btn btn-danger" id="submitBtn">Delete My Account Permanently</button>
+    </form>
+    <div id="msg" class="msg"></div>
+  </div>
+  <div class="footer">
+    <p>&copy; 2024 Rishta24. <a href="mailto:support@rishta24.com">Contact Support</a></p>
+  </div>
+</div>
+<script>
+document.getElementById('deleteForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  var btn = document.getElementById('submitBtn');
+  var msg = document.getElementById('msg');
+  var email = document.getElementById('email').value;
+  var password = document.getElementById('password').value;
+  btn.disabled = true;
+  btn.textContent = 'Deleting...';
+  msg.className = 'msg';
+  msg.style.display = 'none';
+  try {
+    var loginRes = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ identifier: email, password: password })
+    });
+    var loginData = await loginRes.json();
+    if (!loginRes.ok || !loginData.data || !loginData.data.accessToken) {
+      throw new Error(loginData.message || 'Invalid email or password.');
+    }
+    var delRes = await fetch('/api/auth/delete-account', {
+      method: 'DELETE',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + loginData.data.accessToken
+      }
+    });
+    var delData = await delRes.json();
+    if (!delRes.ok) throw new Error(delData.message || 'Deletion failed.');
+    msg.className = 'msg ok';
+    msg.textContent = 'Your account has been permanently deleted. You may close this page.';
+    msg.style.display = 'block';
+    document.getElementById('deleteForm').style.display = 'none';
+  } catch (err) {
+    msg.className = 'msg err';
+    msg.textContent = err.message || 'Something went wrong. Please try again.';
+    msg.style.display = 'block';
+    btn.disabled = false;
+    btn.textContent = 'Delete My Account Permanently';
+  }
+});
+</script>
+</body>
+</html>

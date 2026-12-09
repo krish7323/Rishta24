@@ -19,6 +19,7 @@ import { InviteEarnScreen } from '../screens/referral/InviteEarnScreen';
 import { ShortlistsScreen } from '../screens/matches/ShortlistsScreen';
 import { SettingsScreen } from '../screens/settings/SettingsScreen';
 import { SearchResultsScreen } from '../screens/search/SearchResultsScreen';
+import { LegalScreen } from '../screens/settings/LegalScreen';
 import { RootStackParamList } from '../types/navigation';
 
 
@@ -53,6 +54,7 @@ export const RootNavigator = () => {
       <Stack.Screen name="BlockedUsers" component={BlockedUsersScreen} />
       <Stack.Screen name="InviteEarn" component={InviteEarnScreen} />
       <Stack.Screen name="SearchResults" component={SearchResultsScreen} />
+      <Stack.Screen name="Legal" component={LegalScreen} />
     </Stack.Navigator>
   );
 };

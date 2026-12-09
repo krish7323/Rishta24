@@ -13,6 +13,7 @@ import { colors } from '../../theme/colors';
 import { typography } from '../../theme/typography';
 import { radius, shadows, spacing } from '../../theme/spacing';
 import { useAuthStore } from '../../store/authStore';
+import { authApi } from '../../services/api';
 
 export const SettingsScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
   const user = useAuthStore((state) => state.user);
@@ -99,22 +100,45 @@ export const SettingsScreen: React.FC<{ navigation: any }> = ({ navigation }) =>
       screen: 'HelpCenter',
     },
     {
+      icon: '📜',
+      title: 'Privacy Policy',
+      subtitle: 'Read how we protect your data',
+      screen: 'Legal',
+      action: () => navigation.navigate('Legal', { type: 'privacy' }),
+    },
+    {
+      icon: '📋',
+      title: 'Terms of Service',
+      subtitle: 'Read our terms and conditions',
+      screen: 'Legal',
+      action: () => navigation.navigate('Legal', { type: 'terms' }),
+    },
+    {
       icon: '🗑️',
       title: 'Delete Account',
       subtitle: 'Permanently close & anonymize your account',
       screen: 'PrivacySettings',
       action: () => {
-        Alert.alert('Delete Account 🗑️', 'Are you sure you want to permanently close your Rishta24 account? This action cannot be undone.', [
-          { text: 'Cancel', style: 'cancel' },
-          {
-            text: 'Delete Account',
-            style: 'destructive',
-            onPress: () => {
-              logout();
-              navigation.replace('Auth');
+        Alert.alert(
+          'Delete Account',
+          'Kya aap sach mein apna Rishta24 account permanently delete karna chahte hain? Aapka saara data - profile, photos, chats, matches - sab hamesha ke liye delete ho jayega. Ye action undo nahi ho sakta.',
+          [
+            { text: 'Cancel', style: 'cancel' },
+            {
+              text: 'Yes, Delete My Account',
+              style: 'destructive',
+              onPress: async () => {
+                try {
+                  await authApi.deleteAccount();
+                  logout();
+                  navigation.replace('Auth');
+                } catch {
+                  Alert.alert('Error', 'Account deletion failed. Please try again or contact support.');
+                }
+              },
             },
-          },
-        ]);
+          ]
+        );
       },
     },
   ];

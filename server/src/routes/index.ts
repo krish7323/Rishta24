@@ -14,6 +14,7 @@ import reportRoutes from './reportRoutes';
 import supportRoutes from './supportRoutes';
 import referralRoutes from './referralRoutes';
 import adminRoutes from './adminRoutes';
+import { WebhookController } from '../controllers/webhookController';
 
 const router = Router();
 
@@ -32,5 +33,6 @@ router.use('/reports', reportRoutes);
 router.use('/support', supportRoutes);
 router.use('/referrals', referralRoutes);
 router.use('/admin', adminRoutes);
+router.post('/webhooks/revenuecat', WebhookController.revenueCatWebhook);
 
 export default router;

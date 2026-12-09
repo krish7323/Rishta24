@@ -55,9 +55,7 @@ export class PaymentService {
       .update(`${orderId}|${paymentId}`)
       .digest('hex');
 
-    // In dev / test mode, allow verification or check signature
-    const isValid =
-      ENV.NODE_ENV === 'development' || signature === expectedSignature || signature === 'demo_valid_signature';
+    const isValid = signature === expectedSignature;
 
     if (!isValid) {
       logger.warn(`Invalid payment signature attempt for order: ${orderId}`);

@@ -216,6 +216,24 @@ export const RegisterScreen: React.FC<{ navigation: any }> = ({ navigation }) =>
             onChangeText={(val) => setFormData({ ...formData, occupation: val })}
           />
 
+          <Text style={styles.termsText}>
+            By registering, you agree to our{' '}
+            <Text
+              style={styles.termsLink}
+              onPress={() => navigation.navigate('Legal', { type: 'terms' })}
+            >
+              Terms of Service
+            </Text>{' '}
+            and{' '}
+            <Text
+              style={styles.termsLink}
+              onPress={() => navigation.navigate('Legal', { type: 'privacy' })}
+            >
+              Privacy Policy
+            </Text>
+            .
+          </Text>
+
           <Button
             title="Register Free & Continue →"
             onPress={handleRegister}
@@ -299,6 +317,17 @@ const styles = StyleSheet.create({
   },
   row: {
     flexDirection: 'row',
+  },
+  termsText: {
+    fontSize: 12,
+    color: colors.textSecondary,
+    textAlign: 'center',
+    marginTop: spacing.lg,
+    lineHeight: 18,
+  },
+  termsLink: {
+    color: colors.primary,
+    fontWeight: '700',
   },
   footerRow: {
     flexDirection: 'row',

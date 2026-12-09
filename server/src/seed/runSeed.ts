@@ -16,6 +16,7 @@ import { Report } from '../models/Report';
 import { SupportTicket } from '../models/SupportTicket';
 import { SEED_PROFILES } from './seedData';
 import { USER_ROLES, ACCOUNT_STATUS, VERIFICATION_STATUS, SUBSCRIPTION_PLANS } from '../config/constants';
+import { ENV } from '../config/env';
 import { logger } from '../utils/logger';
 
 export async function seed(exitOnComplete = true) {
@@ -40,9 +41,14 @@ export async function seed(exitOnComplete = true) {
       SupportTicket.deleteMany({}),
     ]);
 
+    const adminPwd = ENV.ADMIN_PASSWORD;
+    if (!adminPwd) {
+      throw new Error('ADMIN_PASSWORD environment variable is required for seeding.');
+    }
+
     const salt = await bcrypt.genSalt(10);
     const passwordHash = await bcrypt.hash('Password123!', salt);
-    const adminPasswordHash = await bcrypt.hash('AdminPass123!', salt);
+    const adminPasswordHash = await bcrypt.hash(adminPwd, salt);
 
     // 1. Create Super Admin User
     const adminUser = await User.create({
@@ -56,7 +62,7 @@ export async function seed(exitOnComplete = true) {
       referralCode: 'R24-ADMIN',
     });
 
-    logger.info(`Super Admin created: admin@rishta24.test / AdminPass123!`);
+    logger.info(`Super Admin created: admin@rishta24.test`);
 
     // 2. Create Demo User
     const demoUser = await User.create({
@@ -442,7 +448,7 @@ export async function seed(exitOnComplete = true) {
     logger.info('=====================================================');
     logger.info('🎉 RISHTA24 DATABASE SEEDING COMPLETED SUCCESSFULLY!');
     logger.info('Demo User:  demo@rishta24.test  / Password123!');
-    logger.info('Super Admin: admin@rishta24.test / AdminPass123!');
+    logger.info('Super Admin: admin@rishta24.test (password in .env docs)');
     logger.info('=====================================================');
     if (exitOnComplete) {
       process.exit(0);

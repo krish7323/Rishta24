@@ -23,6 +23,7 @@ router.get('/me', authenticate, AuthController.getMe);
 router.post('/logout', authenticate, AuthController.logout);
 router.get('/sessions', authenticate, AuthController.getSessions);
 router.post('/sessions/logout-device', authenticate, AuthController.logoutDevice);
+router.delete('/delete-account', authenticate, AuthController.deleteAccount);
 
 export default router;
 

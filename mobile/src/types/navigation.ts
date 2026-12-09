@@ -21,6 +21,7 @@ export type RootStackParamList = {
   InviteEarn: undefined;
   EditProfile: undefined;
   SearchResults: { filters: any; initialQuery?: string };
+  Legal: { type: 'privacy' | 'terms' };
 };
 
 export type AuthStackParamList = {

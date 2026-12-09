@@ -49,27 +49,6 @@ export const LoginScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
     }
   };
 
-  const handleDemoLogin = async () => {
-    setIdentifier('demo@rishta24.test');
-    setPassword('Password123!');
-    try {
-      setLoading(true);
-      setError('');
-      const res = await authApi.login({ identifier: 'demo@rishta24.test', password: 'Password123!' });
-      setAuthData({
-        user: res.data.user,
-        profile: res.data.profile,
-        accessToken: res.data.accessToken,
-        refreshToken: res.data.refreshToken,
-      });
-      navigation.replace('Main');
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Demo login failed.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
@@ -127,11 +106,6 @@ export const LoginScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
             size="large"
             style={{ marginTop: spacing.md }}
           />
-
-          {/* Quick Demo Login Shortcut */}
-          <TouchableOpacity style={styles.demoShortcut} onPress={handleDemoLogin}>
-            <Text style={styles.demoText}>⚡ Quick Demo Account Login (Pre-filled Profiles & Matches)</Text>
-          </TouchableOpacity>
 
           <View style={styles.footerRow}>
             <Text style={typography.bodySecondary}>Don't have an account? </Text>
@@ -192,21 +166,6 @@ const styles = StyleSheet.create({
   forgotBtn: {
     alignSelf: 'flex-end',
     marginBottom: spacing.md,
-  },
-  demoShortcut: {
-    backgroundColor: colors.goldBg,
-    borderWidth: 1,
-    borderColor: colors.gold,
-    borderRadius: radius.lg,
-    padding: spacing.md,
-    marginTop: spacing.lg,
-    alignItems: 'center',
-  },
-  demoText: {
-    color: colors.goldDark,
-    fontSize: 12,
-    fontWeight: '700',
-    textAlign: 'center',
   },
   footerRow: {
     flexDirection: 'row',
