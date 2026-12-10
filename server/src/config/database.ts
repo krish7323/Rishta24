@@ -1,28 +1,21 @@
 import mongoose from 'mongoose';
-import { MongoMemoryServer } from 'mongodb-memory-server';
 import { ENV } from './env';
 import { logger } from '../utils/logger';
 
-let mongoMemoryServer: MongoMemoryServer | null = null;
-
 export const connectDatabase = async (): Promise<void> => {
+  mongoose.set('strictQuery', false);
+
   try {
-    mongoose.set('strictQuery', false);
     const conn = await mongoose.connect(ENV.MONGO_URI, {
-      serverSelectionTimeoutMS: 3000,
+      serverSelectionTimeoutMS: 10000,
     });
     logger.info(`MongoDB Connected: ${conn.connection.host}`);
   } catch (error: any) {
-    logger.warn(`Standalone MongoDB connection unavailable (${error.message}). Starting embedded MongoMemoryServer...`);
-    try {
-      mongoMemoryServer = await MongoMemoryServer.create();
-      const uri = mongoMemoryServer.getUri();
-      await mongoose.connect(uri);
-      logger.info(`Embedded In-Memory MongoDB Connected successfully at ${uri}`);
-    } catch (memErr: any) {
-      logger.error(`Embedded MongoDB Connection Error: ${memErr.message}`);
-      throw memErr;
+    logger.error(`MongoDB connection failed: ${error.message}`);
+    if (ENV.NODE_ENV === 'development') {
+      logger.info('Tip: check your MONGO_URI in .env, and that your IP is whitelisted in Atlas > Network Access.');
     }
+    throw error;
   }
 
   mongoose.connection.on('disconnected', () => {
