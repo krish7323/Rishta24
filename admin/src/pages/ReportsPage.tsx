@@ -77,8 +77,14 @@ export const ReportsPage: React.FC = () => {
                       <p className="text-xs text-[#7C6870]">{rep.reporter?.email}</p>
                     </td>
                     <td className="px-6 py-4">
-                      <span className="px-2.5 py-1 rounded-lg text-xs font-bold bg-[#FCECEB] text-[#D64545]">
-                        {rep.reason}
+                      <span
+                        className={`px-2.5 py-1 rounded-lg text-xs font-bold ${
+                          rep.reason === 'CHILD_SAFETY'
+                            ? 'bg-[#D64545] text-white'
+                            : 'bg-[#FCECEB] text-[#D64545]'
+                        }`}
+                      >
+                        {rep.reason === 'CHILD_SAFETY' ? 'Child safety concern' : rep.reason}
                       </span>
                     </td>
                     <td className="px-6 py-4 text-xs text-[#7C6870] max-w-xs truncate">

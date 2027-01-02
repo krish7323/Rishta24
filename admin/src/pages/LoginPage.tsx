@@ -5,8 +5,8 @@ import { adminApi } from '../services/adminApi';
 import { useAdminStore } from '../store/adminStore';
 
 export const LoginPage: React.FC = () => {
-  const [identifier, setIdentifier] = useState('admin@rishta24.test');
-  const [password, setPassword] = useState('AdminSecure2026!');
+  const [identifier, setIdentifier] = useState('');
+  const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -101,7 +101,7 @@ export const LoginPage: React.FC = () => {
 
         <div className="mt-6 pt-6 border-t border-[#F0E2E6] text-center">
           <p className="text-xs text-[#7C6870]">
-            Preloaded SuperAdmin: <strong className="text-[#321820]">admin@rishta24.test</strong>
+            Authorised administrators only.
           </p>
         </div>
       </div>

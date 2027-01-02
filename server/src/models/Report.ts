@@ -3,7 +3,7 @@ import mongoose, { Schema, Document, Types } from 'mongoose';
 export interface IReport extends Document {
   reporter: Types.ObjectId;
   reportedUser: Types.ObjectId;
-  reason: 'FAKE_PROFILE' | 'FRAUD_SCAM' | 'HARASSMENT' | 'INAPPROPRIATE_CONTENT' | 'SPAM' | 'ABUSIVE' | 'OTHER';
+  reason: 'CHILD_SAFETY' | 'FAKE_PROFILE' | 'FRAUD_SCAM' | 'HARASSMENT' | 'INAPPROPRIATE_CONTENT' | 'SPAM' | 'ABUSIVE' | 'OTHER';
   description: string;
   evidenceUrls?: string[];
   status: 'PENDING' | 'INVESTIGATING' | 'ACTION_TAKEN' | 'DISMISSED';
@@ -21,7 +21,7 @@ const ReportSchema = new Schema<IReport>(
     reportedUser: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
     reason: {
       type: String,
-      enum: ['FAKE_PROFILE', 'FRAUD_SCAM', 'HARASSMENT', 'INAPPROPRIATE_CONTENT', 'SPAM', 'ABUSIVE', 'OTHER'],
+      enum: ['CHILD_SAFETY', 'FAKE_PROFILE', 'FRAUD_SCAM', 'HARASSMENT', 'INAPPROPRIATE_CONTENT', 'SPAM', 'ABUSIVE', 'OTHER'],
       required: true,
       index: true,
     },

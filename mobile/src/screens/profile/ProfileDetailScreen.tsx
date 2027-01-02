@@ -18,6 +18,7 @@ import { radius, shadows, spacing } from '../../theme/spacing';
 import { profileApi, matchApi, generalApi } from '../../services/api';
 import { useMatchStore } from '../../store/matchStore';
 import { AstroMatchModal } from '../../components/modals/AstroMatchModal';
+import { ReportUserModal } from '../../components/modals/ReportUserModal';
 
 const { width } = Dimensions.get('window');
 
@@ -30,6 +31,7 @@ export const ProfileDetailScreen: React.FC<{ route: any; navigation: any }> = ({
   const [compatibility, setCompatibility] = useState<any>(initialProfile?.compatibility || null);
   const [activePhotoIdx, setActivePhotoIdx] = useState(0);
   const [astroModalVisible, setAstroModalVisible] = useState(false);
+  const [reportModalVisible, setReportModalVisible] = useState(false);
 
   const [isShortlisted, setIsShortlisted] = useState(false);
 
@@ -92,14 +94,7 @@ export const ProfileDetailScreen: React.FC<{ route: any; navigation: any }> = ({
     Alert.alert('Safety & Privacy', `Take action for ${profile.firstName}'s profile:`, [
       {
         text: 'Report Inappropriate Profile 🚨',
-        onPress: () => {
-          generalApi.reportUser({
-            reportedUserId: profile.user?._id || profile.user,
-            reason: 'INAPPROPRIATE_CONTENT',
-            description: 'Reported via profile details screen',
-          });
-          Alert.alert('Report Submitted', 'Our safety team has received your report.');
-        },
+        onPress: () => setReportModalVisible(true),
         style: 'destructive',
       },
       {
@@ -359,6 +354,13 @@ export const ProfileDetailScreen: React.FC<{ route: any; navigation: any }> = ({
         visible={astroModalVisible}
         partnerName={profile?.firstName || 'Candidate'}
         onClose={() => setAstroModalVisible(false)}
+      />
+
+      <ReportUserModal
+        visible={reportModalVisible}
+        reportedUserId={profile.user?._id || profile.user}
+        partnerName={profile?.firstName}
+        onClose={() => setReportModalVisible(false)}
       />
     </SafeAreaView>
   );

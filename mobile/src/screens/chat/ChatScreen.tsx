@@ -13,6 +13,7 @@ import {
 import { Avatar } from '../../components/common/Avatar';
 import { MessageBubble } from '../../components/chat/MessageBubble';
 import { ChatInput } from '../../components/chat/ChatInput';
+import { ReportUserModal } from '../../components/modals/ReportUserModal';
 import { colors } from '../../theme/colors';
 import { typography } from '../../theme/typography';
 import { radius, spacing } from '../../theme/spacing';
@@ -30,6 +31,7 @@ export const ChatScreen: React.FC<{ route: any; navigation: any }> = ({
   const { conversationId, partnerProfile } = route.params || {};
   const [messages, setMessages] = useState<any[]>([]);
   const [isPartnerTyping, setIsPartnerTyping] = useState(false);
+  const [reportModalVisible, setReportModalVisible] = useState(false);
   const flatListRef = useRef<FlatList>(null);
 
   const myUser = useAuthStore((state) => state.user);
@@ -181,18 +183,7 @@ export const ChatScreen: React.FC<{ route: any; navigation: any }> = ({
     Alert.alert('Safety Actions', `Manage your interaction with ${partnerProfile?.firstName}:`, [
       {
         text: 'Report Profile 🚨',
-        onPress: () => {
-          Alert.prompt
-            ? Alert.prompt('Report Reason', 'Please describe the issue:', async (desc) => {
-                await generalApi.reportUser({
-                  reportedUserId: partnerUserId,
-                  reason: 'INAPPROPRIATE_CONTENT',
-                  description: desc || 'Inappropriate communication',
-                });
-                Alert.alert('Report Received', 'Thank you. Our moderation team is reviewing this report.');
-              })
-            : Alert.alert('Report Submitted', 'Moderation team has been alerted.');
-        },
+        onPress: () => setReportModalVisible(true),
         style: 'destructive',
       },
       {
@@ -307,6 +298,13 @@ export const ChatScreen: React.FC<{ route: any; navigation: any }> = ({
           onTyping={() => socketService.sendTypingStart(conversationId || '', partnerUserId)}
         />
       </KeyboardAvoidingView>
+
+      <ReportUserModal
+        visible={reportModalVisible}
+        reportedUserId={partnerUserId}
+        partnerName={partnerProfile?.firstName}
+        onClose={() => setReportModalVisible(false)}
+      />
     </SafeAreaView>
   );
 };

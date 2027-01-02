@@ -40,7 +40,7 @@ export const HeartParticleBurst: React.FC<HeartParticleBurstProps> = ({ variant 
   }, [animValues]);
 
   return (
-    <View style={[StyleSheet.absoluteFillObject, { pointerEvents: 'none' }]}>
+    <View style={[StyleSheet.absoluteFill, { pointerEvents: 'none' }]}>
 
       {PARTICLES.map((particle, index) => {
         const anim = animValues[index];

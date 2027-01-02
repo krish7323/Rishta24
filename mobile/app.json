@@ -78,7 +78,9 @@
         "backgroundColor": "#FFFFFF"
       },
       "package": "com.rishta24.app",
-      "permissions": []
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"

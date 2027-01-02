@@ -9,7 +9,7 @@ export const sendMessageSchema = z.object({
 
 export const reportUserSchema = z.object({
   reportedUserId: z.string().min(1, 'Target user ID required'),
-  reason: z.enum(['FAKE_PROFILE', 'FRAUD_SCAM', 'HARASSMENT', 'INAPPROPRIATE_CONTENT', 'SPAM', 'ABUSIVE', 'OTHER']),
+  reason: z.enum(['CHILD_SAFETY', 'FAKE_PROFILE', 'FRAUD_SCAM', 'HARASSMENT', 'INAPPROPRIATE_CONTENT', 'SPAM', 'ABUSIVE', 'OTHER']),
   description: z.string().min(10, 'Please provide detailed description (at least 10 characters)'),
   evidenceUrls: z.array(z.string().url()).optional(),
 });

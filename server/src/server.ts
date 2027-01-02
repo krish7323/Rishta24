@@ -16,6 +16,7 @@ import apiRoutes from './routes';
 import { setupChatSocket } from './socket/chatSocket';
 
 const app = express();
+app.set('trust proxy', 1);
 const server = http.createServer(app);
 
 const allowedOrigins = [ENV.CLIENT_URL, ENV.ADMIN_URL].filter(Boolean);
